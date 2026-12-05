@@ -246,7 +246,7 @@ All modules should follow the same coordinate convention: `(row, column)`.
 
 ### Remaining Integration Work
 
-- [ ] Connect the Maze Module with the search algorithms.
+- [x] Connect the Maze Module with the search algorithms.
 - [ ] Integrate the Maze object with the game renderer.
 - [ ] Perform end-to-end testing.
 
