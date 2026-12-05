@@ -45,6 +45,32 @@ grid = [
 start = (0, 0)
 goal = (2, 2)
 ```
+## Search Algorithms
+
+The Algorithms Module contains four search algorithms that solve the maze.
+
+| Algorithm | Data Structure | Finds Shortest Path? |
+|---|---|---|
+| BFS | Queue | Yes |
+| DFS | Stack | No |
+| UCS | Priority Queue (cost) | Yes |
+| A* | Priority Queue (cost + Manhattan heuristic) | Yes |
+
+Each algorithm takes a `Maze` object and returns `(path, explored)`:
+
+- `path`: list of `(row, col)` from start to goal (empty list if no path exists)
+- `explored`: list of `(row, col)` cells visited, in order
+
+### Usage
+
+```python
+from src.maze import generate_maze
+from src.algorithms import bfs, dfs, ucs, astar
+
+maze = generate_maze(15, 15, seed=42)
+path, explored = bfs(maze)
+```
+
 
 ## Project Structure
 
@@ -210,6 +236,12 @@ All modules should follow the same coordinate convention: `(row, column)`.
 - [x] Automated tests
 - [x] Manual verification
 
+### Algorithms Module
+
+- [x] BFS
+- [x] DFS
+- [x] UCS
+- [x] A*
 ### Remaining Integration Work
 
 - [ ] Connect the Maze Module with the search algorithms.
