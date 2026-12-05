@@ -45,6 +45,7 @@ grid = [
 start = (0, 0)
 goal = (2, 2)
 ```
+
 ## Search Algorithms
 
 The Algorithms Module contains four search algorithms that solve the maze.
@@ -241,7 +242,8 @@ All modules should follow the same coordinate convention: `(row, column)`.
 - [x] BFS
 - [x] DFS
 - [x] UCS
-- [x] A*
+- [x] A\*
+
 ### Remaining Integration Work
 
 - [ ] Connect the Maze Module with the search algorithms.
