@@ -83,6 +83,11 @@ PacMan-Maze-AI/
 │
 ├── src/
 │   ├── algorithms/
+│   │   ├── __init__.py
+│   │   ├── bfs.py
+│   │   ├── dfs.py
+│   │   ├── ucs.py
+│   │   └── astar.py
 │   ├── game/
 │   ├── maze/
 │   │   ├── __init__.py
