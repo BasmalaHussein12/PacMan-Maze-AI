@@ -115,6 +115,7 @@ class SearchVisualizer:
 
         # Results from comparing all algorithms
         self.comparison_results = []
+        self.best_result = None
 
     # ================= TEXT =================
 
@@ -388,7 +389,7 @@ class SearchVisualizer:
         pygame.draw.rect(
             self.screen,
             PANEL,
-            (panel_x, panel_y, 520, 300),
+            (panel_x, panel_y, 520, 340),
             border_radius=12
         )
 
@@ -409,7 +410,12 @@ class SearchVisualizer:
         )
 
         headers = ["Algorithm", "Time (ms)", "Explored", "Path"]
-        header_x = [panel_x + 20, panel_x + 145, panel_x + 265, panel_x + 385]
+        header_x = [
+            panel_x + 20,
+            panel_x + 145,
+            panel_x + 265,
+            panel_x + 385
+        ]
 
         for index, header in enumerate(headers):
             self.draw_text(
@@ -437,6 +443,42 @@ class SearchVisualizer:
                     WHITE,
                     header_x[index],
                     y
+                )
+
+        # Display the best algorithm and the reason
+        if self.best_result:
+            self.draw_text(
+                f"Best Algorithm: {self.best_result['algorithm']}",
+                self.font,
+                START_COLOR,
+                panel_x + 20,
+                panel_y + 270
+            )
+
+            if self.best_result["algorithm"] != "None":
+                self.draw_text(
+                    "Why: Shortest path; fastest among equal-length paths",
+                    self.small_font,
+                    WHITE,
+                    panel_x + 20,
+                    panel_y + 300
+                )
+
+                self.draw_text(
+                    f"Search: {self.best_result['time']:.3f} ms | "
+                    f"Explored: {self.best_result['explored']} cells",
+                    self.small_font,
+                    MUTED,
+                    panel_x + 20,
+                    panel_y + 320
+                )
+            else:
+                self.draw_text(
+                    self.best_result["reason"],
+                    self.small_font,
+                    MUTED,
+                    panel_x + 20,
+                    panel_y + 300
                 )
 
         if not self.comparison_results:
@@ -515,6 +557,7 @@ class SearchVisualizer:
 
     def compare_algorithms(self):
         self.comparison_results = []
+        self.best_result = None
 
         for name, algorithm in ALGORITHMS.items():
             start_time = time.perf_counter()
@@ -532,8 +575,41 @@ class SearchVisualizer:
                 "algorithm": name,
                 "time": execution_time,
                 "explored": len(explored),
-                "path_length": path_length
+                "path_length": path_length,
+                "found": bool(path)
             })
+
+        # Only compare algorithms that found a path
+        successful_results = [
+            result for result in self.comparison_results
+            if result["found"]
+        ]
+
+        if not successful_results:
+            self.best_result = {
+                "algorithm": "None",
+                "reason": "No algorithm found a path."
+            }
+        else:
+            # Choose by:
+            # 1. Shortest path
+            # 2. Fastest search time
+            # 3. Fewest explored cells
+            best = min(
+                successful_results,
+                key=lambda result: (
+                    result["path_length"],
+                    result["time"],
+                    result["explored"]
+                )
+            )
+
+            self.best_result = {
+                "algorithm": best["algorithm"],
+                "path_length": best["path_length"],
+                "time": best["time"],
+                "explored": best["explored"]
+            }
 
         self.message = "Comparison completed."
 
@@ -589,6 +665,9 @@ class SearchVisualizer:
         self.execution_time = 0
         self.animation_time = 0
         self.search_start_time = 0
+
+        self.comparison_results = []
+        self.best_result = None
 
         self.message = "Choose an algorithm and press ENTER"
 
