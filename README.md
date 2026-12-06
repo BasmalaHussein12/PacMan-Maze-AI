@@ -117,6 +117,12 @@ PacMan-Maze-AI/
 
 ## Game UI Module
 
+### UI Preview
+
+![Pac-Man Maze AI Interface](assets/images/pacman-ui.png)
+
+*The graphical interface showing the maze, Pac-Man, search visualization, and performance metrics.*
+
 ### Overview
 
 The Game UI Module provides a graphical interface for the Pac-Man Maze AI project using **Pygame**.
