@@ -69,19 +69,19 @@ A* uses the cost of the path so far and a heuristic estimate of the remaining di
 
 The main visualization code is in src/visualization/search_visualizer.py.
 
-Setup: Imports the algorithms and maze, then initializes the screen, colors, fonts, and starting values.
+● Setup: Imports the algorithms and maze, then initializes the screen, colors, fonts, and starting values.
 
-Drawing functions: Draw the maze, Pac-Man, start and goal points, statistics, and comparison table.
+● Drawing functions: Draw the maze, Pac-Man, start and goal points, statistics, and comparison table.
 
-run_search(): Runs the selected algorithm and saves its path, explored cells, and search time.
+● run_search(): Runs the selected algorithm and saves its path, explored cells, and search time.
 
-compare_algorithms(): Runs all four algorithms, records their results, and selects the best one.
+● compare_algorithms(): Runs all four algorithms, records their results, and selects the best one.
 
-update_animation(): Shows explored cells gradually, then moves Pac-Man along the found path.
+● update_animation(): Shows explored cells gradually, then moves Pac-Man along the found path.
 
-reset(): Clears the current search and comparison results.
+● reset(): Clears the current search and comparison results.
 
-run(): Handles keyboard input and keeps the visualization running
+● run(): Handles keyboard input and keeps the visualization running
 
 ## How to Run
 
@@ -104,13 +104,5 @@ python -m src.visualization.search_visualizer
 
 ## How It Works
 
-Choose an algorithm and press **Enter** to start. The program displays the cells explored by the algorithm, then animates Pac-Man along the path it finds.
-
-Press **C** to compare all four algorithms on the same maze. The comparison displays each algorithm's search time, explored cells, and path length. It then identifies the best result using this order:
-
-1. Shortest path
-2. Fastest search time when path lengths are equal
-3. Fewest explored cells when the first two results are equal
-
-The best result is specific to this maze and comparison. Different algorithms may perform better on different mazes.
+Choose an algorithm and press Enter to start. The program displays the cells explored by the algorithm, then animates Pac-Man along the path it finds. Press C to compare all four algorithms on the same maze. The results show each algorithm's search time, explored cells, and path length, followed by the best-performing algorithm and the reason for its selection.
 
