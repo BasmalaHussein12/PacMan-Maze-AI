@@ -1,5 +1,5 @@
 
-from game.renderer import PacManInterface
+from src.game.renderer import PacManInterface
 
 
 def main():

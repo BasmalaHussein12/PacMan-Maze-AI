@@ -1,6 +1,9 @@
 
 import pygame
-import sys
+
+from src.algorithms import bfs, dfs, ucs, astar
+from src.maze import Maze
+from src.metrics import calculate_metrics
 
 
 # ================= COLORS =================
@@ -17,25 +20,28 @@ WHITE = (245, 247, 250)
 MUTED = (160, 170, 190)
 ACCENT = (80, 145, 255)
 
+EXPLORED_COLOR = (120, 170, 230)
+SOLUTION_COLOR = (100, 210, 160)
+
 
 # ================= MAZE =================
 # 0 = Path
 # 1 = Wall
 
 MAZE = [
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-    [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
-    [1,0,1,0,1,0,1,1,1,0,1,0,1,0,1],
-    [1,0,1,0,0,0,0,0,1,0,0,0,1,0,1],
-    [1,0,1,1,1,1,1,0,1,1,1,0,1,0,1],
-    [1,0,0,0,0,0,1,0,0,0,1,0,0,0,1],
-    [1,1,1,1,1,0,1,1,1,0,1,1,1,0,1],
-    [1,0,0,0,1,0,0,0,1,0,0,0,1,0,1],
-    [1,0,1,0,1,1,1,0,1,1,1,0,1,0,1],
-    [1,0,1,0,0,0,0,0,0,0,0,0,1,0,1],
-    [1,0,1,1,1,1,1,1,1,1,1,0,1,0,1],
-    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+    [1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+    [1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+    [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
 ]
 
 
@@ -70,48 +76,169 @@ class PacManInterface:
             "arial", 17
         )
 
+        self.metrics_font = pygame.font.SysFont(
+            "arial", 15
+        )
+
         self.cell_size = 36
 
         self.maze_x = 45
         self.maze_y = 165
 
+        # Start and goal positions
+
+        self.start = (1, 1)
+        self.goal = (11, 13)
+
+        # Convert the grid into a Maze object
+
+        self.maze = Maze(
+            grid=[row[:] for row in MAZE],
+            start=self.start,
+            goal=self.goal
+        )
+
         # Available algorithms
+
         self.algorithms = ["BFS", "DFS", "UCS", "A*"]
+
+        self.algorithm_functions = {
+            "BFS": bfs,
+            "DFS": dfs,
+            "UCS": ucs,
+            "A*": astar
+        }
 
         self.selected_algorithm = "BFS"
 
-        # Buttons
+        # Run button
+
         self.run_button = pygame.Rect(
             730, 480, 280, 55
         )
 
+        # Search results
+
+        self.path = []
+        self.explored = []
+
+        self.metrics = None
+
+        # Pac-Man animation
+
+        self.pacman_position = self.start
+
+        self.animation_index = 0
+        self.animation_timer = 0
+        self.animation_delay = 130
+
         # Status message
-        self.message = "Select an algorithm, then press Run Search"
 
-        # Pac-Man start position
-        self.start = (1, 1)
-
-        # Goal position
-        self.goal = (11, 13)
+        self.message = (
+            "Select an algorithm, then press Run Search"
+        )
 
         # Ghosts: row, column, color
-        self.ghosts = [
-            (1, 13, (255, 70, 85)),     # Red ghost
-            (5, 1, (255, 120, 190)),    # Pink ghost
-            (9, 11, (70, 210, 255))     # Cyan ghost
-        ]
 
+        self.ghosts = [
+            (1, 13, (255, 70, 85)),
+            (5, 1, (255, 120, 190)),
+            (9, 11, (70, 210, 255))
+        ]
 
     # ================= TEXT =================
 
     def draw_text(self, text, font, color, x, y):
 
         surface = font.render(
-            text, True, color
+            str(text), True, color
         )
 
         self.screen.blit(surface, (x, y))
 
+    # ================= CELL POSITION =================
+
+    def get_cell_center(self, position):
+
+        row, col = position
+
+        center_x = (
+            self.maze_x
+            + col * self.cell_size
+            + self.cell_size // 2
+        )
+
+        center_y = (
+            self.maze_y
+            + row * self.cell_size
+            + self.cell_size // 2
+        )
+
+        return center_x, center_y
+
+    # ================= RESET SEARCH =================
+
+    def reset_search_state(self, message=None):
+
+        self.path = []
+        self.explored = []
+        self.metrics = None
+
+        self.pacman_position = self.start
+
+        self.animation_index = 0
+        self.animation_timer = 0
+
+        if message is not None:
+            self.message = message
+
+    # ================= SEARCH VISUALIZATION =================
+
+    def draw_search_results(self):
+
+        # Draw explored cells
+
+        for row, col in self.explored:
+
+            if (row, col) in (self.start, self.goal):
+                continue
+
+            x = self.maze_x + col * self.cell_size
+            y = self.maze_y + row * self.cell_size
+
+            pygame.draw.rect(
+                self.screen,
+                EXPLORED_COLOR,
+                (
+                    x + 4,
+                    y + 4,
+                    self.cell_size - 8,
+                    self.cell_size - 8
+                ),
+                border_radius=5
+            )
+
+        # Draw final path on top of explored cells
+
+        for row, col in self.path:
+
+            if (row, col) in (self.start, self.goal):
+                continue
+
+            x = self.maze_x + col * self.cell_size
+            y = self.maze_y + row * self.cell_size
+
+            pygame.draw.rect(
+                self.screen,
+                SOLUTION_COLOR,
+                (
+                    x + 7,
+                    y + 7,
+                    self.cell_size - 14,
+                    self.cell_size - 14
+                ),
+                border_radius=5
+            )
 
     # ================= MAZE =================
 
@@ -122,13 +249,13 @@ class PacManInterface:
             for col_index, cell in enumerate(row):
 
                 x = (
-                    self.maze_x +
-                    col_index * self.cell_size
+                    self.maze_x
+                    + col_index * self.cell_size
                 )
 
                 y = (
-                    self.maze_y +
-                    row_index * self.cell_size
+                    self.maze_y
+                    + row_index * self.cell_size
                 )
 
                 color = WALL if cell == 1 else PATH
@@ -157,27 +284,18 @@ class PacManInterface:
                     1
                 )
 
-        self.draw_start()
+        self.draw_search_results()
+
         self.draw_goal()
         self.draw_ghosts()
-
+        self.draw_start()
 
     # ================= PAC-MAN =================
 
     def draw_start(self):
 
-        row, col = self.start
-
-        center_x = (
-            self.maze_x +
-            col * self.cell_size +
-            self.cell_size // 2
-        )
-
-        center_y = (
-            self.maze_y +
-            row * self.cell_size +
-            self.cell_size // 2
+        center_x, center_y = self.get_cell_center(
+            self.pacman_position
         )
 
         pygame.draw.circle(
@@ -199,23 +317,12 @@ class PacManInterface:
             ]
         )
 
-
     # ================= GOAL =================
 
     def draw_goal(self):
 
-        row, col = self.goal
-
-        center_x = (
-            self.maze_x +
-            col * self.cell_size +
-            self.cell_size // 2
-        )
-
-        center_y = (
-            self.maze_y +
-            row * self.cell_size +
-            self.cell_size // 2
+        center_x, center_y = self.get_cell_center(
+            self.goal
         )
 
         pygame.draw.circle(
@@ -225,28 +332,17 @@ class PacManInterface:
             self.cell_size // 2 - 5
         )
 
-
     # ================= GHOSTS =================
 
     def draw_ghosts(self):
 
         for row, col, color in self.ghosts:
 
-            center_x = (
-                self.maze_x +
-                col * self.cell_size +
-                self.cell_size // 2
-            )
-
-            center_y = (
-                self.maze_y +
-                row * self.cell_size +
-                self.cell_size // 2
+            center_x, center_y = self.get_cell_center(
+                (row, col)
             )
 
             radius = self.cell_size // 2 - 3
-
-            # Ghost head
 
             pygame.draw.circle(
                 self.screen,
@@ -254,8 +350,6 @@ class PacManInterface:
                 (center_x, center_y - 2),
                 radius
             )
-
-            # Ghost body
 
             pygame.draw.rect(
                 self.screen,
@@ -267,8 +361,6 @@ class PacManInterface:
                     radius + 5
                 )
             )
-
-            # Ghost bottom waves
 
             for i in range(3):
 
@@ -313,7 +405,6 @@ class PacManInterface:
                 2
             )
 
-
     # ================= ALGORITHM BUTTONS =================
 
     def draw_algorithm_buttons(self):
@@ -329,7 +420,6 @@ class PacManInterface:
         for index, algorithm in enumerate(self.algorithms):
 
             x = 730 + (index % 2) * 145
-
             y = 230 + (index // 2) * 65
 
             rect = pygame.Rect(
@@ -360,7 +450,6 @@ class PacManInterface:
                 label.get_rect(center=rect.center)
             )
 
-
     # ================= RUN BUTTON =================
 
     def draw_run_button(self):
@@ -385,6 +474,60 @@ class PacManInterface:
             )
         )
 
+    # ================= METRICS =================
+
+    def draw_metrics(self):
+
+        if not self.metrics:
+            return
+
+        execution_time = self.metrics.get(
+            "execution_time", 0
+        )
+
+        nodes_explored = self.metrics.get(
+            "nodes_explored", 0
+        )
+
+        path_length = self.metrics.get(
+            "path_length"
+        )
+
+        path_cost = self.metrics.get(
+            "path_cost"
+        )
+
+        self.draw_text(
+            f"Time: {execution_time * 1000:.3f} ms",
+            self.metrics_font,
+            WHITE,
+            730,
+            615
+        )
+
+        self.draw_text(
+            f"Explored: {nodes_explored}",
+            self.metrics_font,
+            WHITE,
+            870,
+            615
+        )
+
+        self.draw_text(
+            f"Path length: {path_length}",
+            self.metrics_font,
+            WHITE,
+            730,
+            638
+        )
+
+        self.draw_text(
+            f"Path cost: {path_cost}",
+            self.metrics_font,
+            WHITE,
+            870,
+            638
+        )
 
     # ================= MAIN INTERFACE =================
 
@@ -439,7 +582,6 @@ class PacManInterface:
         )
 
         self.draw_algorithm_buttons()
-
         self.draw_run_button()
 
         # Status
@@ -449,19 +591,110 @@ class PacManInterface:
             self.font,
             WHITE,
             730,
-            565
+            555
         )
 
         self.draw_text(
             self.message,
-            self.small_font,
+            self.metrics_font,
             MUTED,
             730,
-            605
+            585
         )
+
+        self.draw_metrics()
 
         pygame.display.flip()
 
+    # ================= RUN SEARCH =================
+
+    def run_search(self):
+
+        # Clear previous search results
+
+        self.reset_search_state(
+            f"Running {self.selected_algorithm}..."
+        )
+
+        try:
+
+            algorithm = self.algorithm_functions[
+                self.selected_algorithm
+            ]
+
+            # Execute the selected algorithm
+
+            self.path, self.explored = algorithm(
+                self.maze
+            )
+
+            # Calculate performance metrics
+
+            try:
+
+                self.metrics = calculate_metrics(
+                    algorithm,
+                    self.maze
+                )
+
+            except Exception as error:
+
+                self.metrics = None
+
+                print("Metrics error:", error)
+
+            # Check whether a path was found
+
+            if self.path:
+
+                self.message = (
+                    f"{self.selected_algorithm}: Path found! "
+                    "Animating..."
+                )
+
+            else:
+
+                self.pacman_position = self.start
+
+                self.message = (
+                    f"{self.selected_algorithm}: No path found!"
+                )
+
+        except Exception as error:
+
+            self.reset_search_state(
+                f"Search failed: {error}"
+            )
+
+            print("Search error:", error)
+
+    # ================= ANIMATE PAC-MAN =================
+
+    def update_animation(self, delta_time):
+
+        if not self.path:
+            return
+
+        if self.animation_index >= len(self.path) - 1:
+            return
+
+        self.animation_timer += delta_time
+
+        if self.animation_timer >= self.animation_delay:
+
+            self.animation_timer = 0
+
+            self.animation_index += 1
+
+            self.pacman_position = self.path[
+                self.animation_index
+            ]
+
+            if self.animation_index == len(self.path) - 1:
+
+                self.message = (
+                    f"{self.selected_algorithm}: Goal reached!"
+                )
 
     # ================= MOUSE EVENTS =================
 
@@ -470,7 +703,6 @@ class PacManInterface:
         for index, algorithm in enumerate(self.algorithms):
 
             x = 730 + (index % 2) * 145
-
             y = 230 + (index // 2) * 65
 
             rect = pygame.Rect(
@@ -481,16 +713,15 @@ class PacManInterface:
 
                 self.selected_algorithm = algorithm
 
-                self.message = f"{algorithm} selected"
+                self.reset_search_state(
+                    f"{algorithm} selected"
+                )
 
                 return
 
         if self.run_button.collidepoint(position):
 
-            self.message = (
-                f"{self.selected_algorithm} is ready to be connected!"
-            )
-
+            self.run_search()
 
     # ================= GAME LOOP =================
 
@@ -500,11 +731,21 @@ class PacManInterface:
 
         while running:
 
+            delta_time = self.clock.tick(60)
+
             for event in pygame.event.get():
 
                 if event.type == pygame.QUIT:
 
                     running = False
+
+                elif event.type == pygame.KEYDOWN:
+
+                    # Press ESC to exit
+
+                    if event.key == pygame.K_ESCAPE:
+
+                        running = False
 
                 elif event.type == pygame.MOUSEBUTTONDOWN:
 
@@ -512,9 +753,10 @@ class PacManInterface:
 
                         self.handle_click(event.pos)
 
-            self.draw_interface()
+            if running:
 
-            self.clock.tick(60)
+                self.update_animation(delta_time)
+
+                self.draw_interface()
 
         pygame.quit()
-        sys.exit()
