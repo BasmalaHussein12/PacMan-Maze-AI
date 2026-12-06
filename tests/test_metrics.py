@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
 from algorithms import bfs, dfs, ucs, astar
 from maze import Maze
 from metrics import calculate_metrics, benchmark_algorithm
