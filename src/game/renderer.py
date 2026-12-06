@@ -11,7 +11,7 @@ from src.metrics import calculate_metrics
 BACKGROUND = (18, 22, 35)
 PANEL = (29, 35, 52)
 WALL = (48, 91, 160)
-PATH = (225, 231, 240)
+PATH_COLOR = (225, 231, 240)
 
 PACMAN_COLOR = (255, 210, 40)
 GOAL_COLOR = (70, 210, 140)
@@ -22,6 +22,9 @@ ACCENT = (80, 145, 255)
 
 EXPLORED_COLOR = (120, 170, 230)
 SOLUTION_COLOR = (100, 210, 160)
+
+PAUSE_COLOR = (235, 170, 65)
+RESTART_COLOR = (90, 170, 220)
 
 
 # ================= MAZE =================
@@ -64,6 +67,8 @@ class PacManInterface:
 
         self.clock = pygame.time.Clock()
 
+        # Fonts
+
         self.title_font = pygame.font.SysFont(
             "arial", 34, bold=True
         )
@@ -80,17 +85,17 @@ class PacManInterface:
             "arial", 15
         )
 
+        # Maze dimensions
+
         self.cell_size = 36
 
         self.maze_x = 45
         self.maze_y = 165
 
-        # Start and goal positions
+        # Start and goal
 
         self.start = (1, 1)
         self.goal = (11, 13)
-
-        # Convert the grid into a Maze object
 
         self.maze = Maze(
             grid=[row[:] for row in MAZE],
@@ -111,17 +116,24 @@ class PacManInterface:
 
         self.selected_algorithm = "BFS"
 
-        # Run button
+        # Buttons
 
         self.run_button = pygame.Rect(
-            730, 480, 280, 55
+            730, 445, 280, 55
+        )
+
+        self.pause_button = pygame.Rect(
+            730, 520, 130, 45
+        )
+
+        self.restart_button = pygame.Rect(
+            880, 520, 130, 45
         )
 
         # Search results
 
         self.path = []
         self.explored = []
-
         self.metrics = None
 
         # Pac-Man animation
@@ -132,7 +144,9 @@ class PacManInterface:
         self.animation_timer = 0
         self.animation_delay = 130
 
-        # Status message
+        self.paused = False
+
+        # Status
 
         self.message = (
             "Select an algorithm, then press Run Search"
@@ -189,8 +203,50 @@ class PacManInterface:
         self.animation_index = 0
         self.animation_timer = 0
 
+        self.paused = False
+
         if message is not None:
             self.message = message
+
+    # ================= RESTART ANIMATION =================
+
+    def restart_animation(self):
+
+        if not self.path:
+            self.message = "Run a search before restarting!"
+            return
+
+        self.pacman_position = self.start
+
+        self.animation_index = 0
+        self.animation_timer = 0
+
+        self.paused = False
+
+        self.message = (
+            f"{self.selected_algorithm}: Restarting animation..."
+        )
+
+    # ================= PAUSE / RESUME =================
+
+    def toggle_pause(self):
+
+        if not self.path:
+            self.message = "Run a search first!"
+            return
+
+        # Do not pause if Pac-Man already reached the goal
+
+        if self.animation_index >= len(self.path) - 1:
+            self.message = "Pac-Man has already reached the goal!"
+            return
+
+        self.paused = not self.paused
+
+        if self.paused:
+            self.message = "Animation paused. Press SPACE to resume."
+        else:
+            self.message = "Animation resumed..."
 
     # ================= SEARCH VISUALIZATION =================
 
@@ -218,7 +274,7 @@ class PacManInterface:
                 border_radius=5
             )
 
-        # Draw final path on top of explored cells
+        # Draw final path on top
 
         for row, col in self.path:
 
@@ -258,7 +314,7 @@ class PacManInterface:
                     + row_index * self.cell_size
                 )
 
-                color = WALL if cell == 1 else PATH
+                color = WALL if cell == 1 else PATH_COLOR
 
                 pygame.draw.rect(
                     self.screen,
@@ -469,9 +525,63 @@ class PacManInterface:
 
         self.screen.blit(
             label,
-            label.get_rect(
-                center=self.run_button.center
-            )
+            label.get_rect(center=self.run_button.center)
+        )
+
+    # ================= PAUSE BUTTON =================
+
+    def draw_pause_button(self):
+
+        color = (
+            PAUSE_COLOR
+            if not self.paused
+            else GOAL_COLOR
+        )
+
+        pygame.draw.rect(
+            self.screen,
+            color,
+            self.pause_button,
+            border_radius=9
+        )
+
+        button_text = (
+            "RESUME"
+            if self.paused
+            else "PAUSE"
+        )
+
+        label = self.small_font.render(
+            button_text,
+            True,
+            BACKGROUND
+        )
+
+        self.screen.blit(
+            label,
+            label.get_rect(center=self.pause_button.center)
+        )
+
+    # ================= RESTART BUTTON =================
+
+    def draw_restart_button(self):
+
+        pygame.draw.rect(
+            self.screen,
+            RESTART_COLOR,
+            self.restart_button,
+            border_radius=9
+        )
+
+        label = self.small_font.render(
+            "RESTART",
+            True,
+            BACKGROUND
+        )
+
+        self.screen.blit(
+            label,
+            label.get_rect(center=self.restart_button.center)
         )
 
     # ================= METRICS =================
@@ -502,7 +612,7 @@ class PacManInterface:
             self.metrics_font,
             WHITE,
             730,
-            615
+            665
         )
 
         self.draw_text(
@@ -510,7 +620,7 @@ class PacManInterface:
             self.metrics_font,
             WHITE,
             870,
-            615
+            665
         )
 
         self.draw_text(
@@ -518,7 +628,7 @@ class PacManInterface:
             self.metrics_font,
             WHITE,
             730,
-            638
+            690
         )
 
         self.draw_text(
@@ -526,7 +636,7 @@ class PacManInterface:
             self.metrics_font,
             WHITE,
             870,
-            638
+            690
         )
 
     # ================= MAIN INTERFACE =================
@@ -577,12 +687,15 @@ class PacManInterface:
         pygame.draw.rect(
             self.screen,
             PANEL,
-            (690, 150, 350, 500),
+            (690, 150, 350, 570),
             border_radius=15
         )
 
         self.draw_algorithm_buttons()
+
         self.draw_run_button()
+        self.draw_pause_button()
+        self.draw_restart_button()
 
         # Status
 
@@ -591,7 +704,7 @@ class PacManInterface:
             self.font,
             WHITE,
             730,
-            555
+            585
         )
 
         self.draw_text(
@@ -599,7 +712,7 @@ class PacManInterface:
             self.metrics_font,
             MUTED,
             730,
-            585
+            615
         )
 
         self.draw_metrics()
@@ -609,8 +722,6 @@ class PacManInterface:
     # ================= RUN SEARCH =================
 
     def run_search(self):
-
-        # Clear previous search results
 
         self.reset_search_state(
             f"Running {self.selected_algorithm}..."
@@ -675,6 +786,9 @@ class PacManInterface:
         if not self.path:
             return
 
+        if self.paused:
+            return
+
         if self.animation_index >= len(self.path) - 1:
             return
 
@@ -692,6 +806,8 @@ class PacManInterface:
 
             if self.animation_index == len(self.path) - 1:
 
+                self.paused = False
+
                 self.message = (
                     f"{self.selected_algorithm}: Goal reached!"
                 )
@@ -699,6 +815,8 @@ class PacManInterface:
     # ================= MOUSE EVENTS =================
 
     def handle_click(self, position):
+
+        # Algorithm selection
 
         for index, algorithm in enumerate(self.algorithms):
 
@@ -719,9 +837,26 @@ class PacManInterface:
 
                 return
 
+        # Run button
+
         if self.run_button.collidepoint(position):
 
             self.run_search()
+            return
+
+        # Pause / Resume button
+
+        if self.pause_button.collidepoint(position):
+
+            self.toggle_pause()
+            return
+
+        # Restart button
+
+        if self.restart_button.collidepoint(position):
+
+            self.restart_animation()
+            return
 
     # ================= GAME LOOP =================
 
@@ -741,11 +876,23 @@ class PacManInterface:
 
                 elif event.type == pygame.KEYDOWN:
 
-                    # Press ESC to exit
+                    # ESC: Exit
 
                     if event.key == pygame.K_ESCAPE:
 
                         running = False
+
+                    # SPACE: Pause / Resume
+
+                    elif event.key == pygame.K_SPACE:
+
+                        self.toggle_pause()
+
+                    # R: Restart animation
+
+                    elif event.key == pygame.K_r:
+
+                        self.restart_animation()
 
                 elif event.type == pygame.MOUSEBUTTONDOWN:
 
