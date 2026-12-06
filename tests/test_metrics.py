@@ -1,3 +1,6 @@
+import sys
+from pathlib import Path
+
 from algorithms import bfs, dfs, ucs, astar
 from maze import Maze
 from metrics import calculate_metrics, benchmark_algorithm
