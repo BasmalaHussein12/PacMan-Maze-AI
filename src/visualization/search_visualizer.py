@@ -2,7 +2,7 @@ import pygame
 import time
 
 from src.algorithms import bfs, dfs, ucs, astar
-from src.maze_generator import generate_maze
+from src.maze.maze_generator import generate_maze
 
 
 # ================= COLORS =================
