@@ -72,7 +72,6 @@ maze = generate_maze(15, 15, seed=42)
 path, explored = bfs(maze)
 ```
 
-
 ## Project Structure
 
 ```text
@@ -88,22 +87,168 @@ PacMan-Maze-AI/
 │   │   ├── dfs.py
 │   │   ├── ucs.py
 │   │   └── astar.py
+│   │
 │   ├── game/
+│   │   └── renderer.py
+│   │
 │   ├── maze/
 │   │   ├── __init__.py
 │   │   ├── maze.py
 │   │   ├── maze_generator.py
 │   │   └── maze_loader.py
+│   │
 │   ├── metrics/
+│   │
 │   ├── visualization/
+│   │
 │   └── main.py
 │
 ├── tests/
-│   └── test_maze.py
+│   ├── test_maze.py
+│   ├── integration_test.py
+│   ├── maze_test.py
+│   ├── performance_test.py
+│   ├── searching_test.py
+│   └── test_metrics.py
 │
 ├── requirements.txt
 └── README.md
 ```
+
+## Game UI Module
+
+### Overview
+
+The Game UI Module provides a graphical interface for the Pac-Man Maze AI project using **Pygame**.
+
+It connects the search algorithms with the visual representation of the maze, allowing users to select an algorithm, execute the search process, and observe how the algorithm explores the maze and finds a solution.
+
+The main goal of this module is to make the search process more interactive and easier to understand through graphical visualization.
+
+### Features
+
+- **Graphical Interface:** Displays the maze in an interactive Pygame window.
+- **Maze Rendering:** Visualizes walls and walkable cells.
+- **Start and Goal Visualization:** Displays the initial and target positions.
+- **Algorithm Selection:** Allows users to select BFS, DFS, UCS, or A*.
+- **Search Execution:** Runs the selected algorithm through the interface.
+- **Explored Nodes Visualization:** Highlights the cells visited during the search.
+- **Solution Path Visualization:** Displays the final path found by the algorithm.
+- **Pac-Man Animation:** Animates Pac-Man moving along the discovered solution path.
+- **Performance Metrics:** Displays information about the search execution.
+- **Status Messages:** Provides feedback about the current search state.
+
+### User Interface Components
+
+**1. Maze Visualization**
+
+The maze is displayed as a grid containing:
+
+- Walls: Obstacles that Pac-Man cannot pass through.
+- Walkable Cells: Available movement positions.
+- Start Position: The initial position of Pac-Man.
+- Goal Position: The destination Pac-Man needs to reach.
+- Explored Nodes: Cells visited by the selected search algorithm.
+- Solution Path: The final path returned by the algorithm.
+- Ghosts: Decorative elements currently displayed inside the maze.
+
+**2. Algorithm Selection**
+
+Users can select one of the implemented search algorithms:
+
+- BFS
+- DFS
+- UCS
+- A*
+
+**3. Run Search Button**
+
+After selecting an algorithm, the user can execute the search process using the Run Search button.
+
+The selected algorithm returns:
+
+- The discovered solution path.
+- The explored nodes.
+
+The UI uses these results to visualize the search process.
+
+**4. Pac-Man Animation**
+
+After the search process finishes, Pac-Man moves along the discovered solution path.
+
+This demonstrates how the algorithm's output can be translated into visible movement inside the maze.
+
+**5. Performance Metrics**
+
+The interface displays performance information to help evaluate and compare the implemented algorithms.
+
+| Metric | Description |
+|---|---|
+| Execution Time | Time taken by the algorithm to complete the search. |
+| Nodes Explored | Number of nodes visited during the search. |
+| Path Length | Number of steps in the resulting solution path. |
+| Path Cost | Total cost of the resulting path. |
+
+### UI Implementation
+
+The graphical interface is implemented in:
+
+```text
+src/game/renderer.py
+```
+
+The application entry point is:
+
+```text
+src/main.py
+```
+
+The UI integrates the following project modules:
+
+```python
+from src.algorithms import bfs, dfs, ucs, astar
+from src.maze import Maze
+from src.metrics import calculate_metrics
+```
+
+This integration allows the interface to execute the implemented algorithms, receive their results, and display them visually.
+
+### UI Workflow
+
+1. The application initializes the maze and graphical interface.
+2. The user selects a search algorithm.
+3. The user clicks Run Search.
+4. The selected algorithm searches for a path from the start position to the goal.
+5. The algorithm returns the explored nodes and solution path.
+6. The interface visualizes the explored nodes and final path.
+7. Pac-Man moves along the discovered path.
+8. Performance metrics are displayed.
+
+### Current UI Implementation Status
+
+- [x] Pygame graphical interface.
+- [x] Maze grid visualization.
+- [x] Start and goal visualization.
+- [x] Search algorithm selection.
+- [x] Run Search functionality.
+- [x] Explored nodes visualization.
+- [x] Solution path visualization.
+- [x] Pac-Man movement animation.
+- [x] Performance metrics display.
+- [x] Basic status messages.
+
+**Note:** The ghosts are currently decorative elements. Dynamic ghost movement, collision detection, and ghost AI are not implemented yet.
+
+### Future UI Enhancements
+
+- Dynamic ghost movement.
+- Ghost AI and pathfinding.
+- Collision detection and player lives.
+- Collectible pellets.
+- Score system.
+- Power pellets and additional gameplay mechanics.
+- Sound effects.
+- Advanced gameplay controls.
 
 ## Getting Started
 
@@ -174,12 +319,26 @@ save_maze(maze, "maze.json")
 loaded_maze = load_maze("maze.json")
 ```
 
+### Run the Graphical Interface
+
+From the project root directory:
+
+```bash
+python -m src.main
+```
+
 ## Running Tests
 
 To run the Maze Module tests:
 
 ```bash
 python -m pytest tests/test_maze.py -v
+```
+
+To run all available tests:
+
+```bash
+python -m pytest tests/ -v
 ```
 
 ### Test Coverage
@@ -206,6 +365,8 @@ Three additional manual checks were also completed successfully:
 - Generating and displaying a maze.
 - Verifying neighbor detection.
 - Rejecting even maze dimensions.
+
+*Note: These results refer to the Maze Module tests and manual checks, not necessarily the complete project test suite.*
 
 ## Integration Guide
 
@@ -247,12 +408,22 @@ All modules should follow the same coordinate convention: `(row, column)`.
 - [x] BFS
 - [x] DFS
 - [x] UCS
-- [x] A\*
+- [x] A*
+
+### Game UI Module
+
+- [x] Pygame graphical interface
+- [x] Maze rendering
+- [x] Search algorithm integration
+- [x] Explored nodes visualization
+- [x] Solution path visualization
+- [x] Pac-Man animation
+- [x] Performance metrics display
 
 ### Remaining Integration Work
 
 - [x] Connect the Maze Module with the search algorithms.
-- [ ] Integrate the Maze object with the game renderer.
+- [ ] Verify complete integration between the Maze object and game renderer.
 - [ ] Perform end-to-end testing.
 
 ## Contribution
@@ -265,8 +436,12 @@ The Maze Module implementation is available on:
 
 Its Pull Request is submitted for team review and merging into the main branch.
 
-## Developer
+## Developers
 
 **Maze Module:** Nourhan Gamal
 
+**Game UI Module:** Basmala Hussein
+
 **Project:** PacMan Maze AI
+
+**Focus:** Artificial Intelligence, Search Algorithms, Pathfinding, and Visualization.
