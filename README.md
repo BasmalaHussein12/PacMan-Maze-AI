@@ -448,6 +448,8 @@ Its Pull Request is submitted for team review and merging into the main branch.
 
 **Game UI Module:** Basmala Hussein
 
+**Algorithms Module:** Habiba Hossam
+
 **Project:** PacMan Maze AI
 
 **Focus:** Artificial Intelligence, Search Algorithms, Pathfinding, and Visualization.
