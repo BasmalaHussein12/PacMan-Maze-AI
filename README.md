@@ -265,18 +265,37 @@ This integration allows the interface to execute the implemented algorithms, rec
 - Pygame (for the graphical game interface)
 
 ### Install Dependencies
+### Run the Project
 
-From the project root directory, run:
+To run the PacMan Maze AI graphical interface locally:
+
+**1. Clone the repository**
+
+```bash
+git clone YOUR_REPOSITORY_LINK
+```
+
+**2. Navigate to the project directory**
+
+```bash
+cd PacMan-Maze-AI
+```
+
+**3. Install the required dependencies**
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-If you only need to run the Maze Module tests:
+**4. Run the application**
 
 ```bash
-python -m pip install pytest
+python -m src.main
 ```
+
+The Pygame window will open, allowing you to select a search algorithm, run the search, visualize the explored nodes and solution path, and watch Pac-Man move toward the goal.
+
+**Note:** Python 3 must be installed on your computer before running the project.
 
 ### Generate a Maze
 
